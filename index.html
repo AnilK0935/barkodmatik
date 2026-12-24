@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BarkodMatik</title>
+<meta name="claude:search" content="Telefonda barkod okutup ürün adını ve fiyatını gösteren fiyat gör uygulaması. Kullanıcı ürün listesini içeren Excel dosyasını bir kez yükler, sonra kamerayla, fotoğrafla ya da elle barkod girerek ürünü bulur. Beyaz kartlar, mavi ve lacivert vurgulu, keskin köşeli mekanik görünüm; en uygun satıcı açık mavi kutuda, satan siteler ucuzdan pahalıya listelenir.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{
+  --mavi:#1D5FE0;--mavi-koyu:#164BB8;--mavi-parlak:#4C9AFF;--lacivert:#0F2147;--lacivert-soft:#51618A;--kirmizi:#C62828;
+  --zemin:#F5F8FD;--acik-mavi:#EAF2FF;--buz-mavi:#CFE0FF;--yesil:#22C55E;--cizgi:#DDE4EF;--kenar:#A9B7CF;--beyaz:#FFFFFF;
+  --font-display:Arial,Helvetica,sans-serif;
+  --font-sans:Arial,Helvetica,sans-serif;
+  --radius-hap:2px;--radius-buyuk:3px;--radius-kart:3px;--radius-kutu:2px;
+  --shadow-kart:none;
+  --ic-scan:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 7V5a2 2 0 0 1 2-2h2'/%3E%3Cpath d='M17 3h2a2 2 0 0 1 2 2v2'/%3E%3Cpath d='M21 17v2a2 2 0 0 1-2 2h-2'/%3E%3Cpath d='M7 21H5a2 2 0 0 1-2-2v-2'/%3E%3Cpath d='M8 7v10'/%3E%3Cpath d='M12 7v10'/%3E%3Cpath d='M17 7v10'/%3E%3C/svg%3E");--ic-bar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M3 5v14'/%3E%3Cpath d='M8 5v14'/%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='M17 5v14'/%3E%3Cpath d='M21 5v14'/%3E%3C/svg%3E");--ic-file:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z'/%3E%3Cpath d='M14 2v4a2 2 0 0 0 2 2h4'/%3E%3Cpath d='M8 13h2'/%3E%3Cpath d='M14 13h2'/%3E%3Cpath d='M8 17h2'/%3E%3Cpath d='M14 17h2'/%3E%3C/svg%3E");--ic-info:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='square' stroke-linejoin='miter'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");--ic-ext:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E");--ic-down:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  --ic-saat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='square' stroke-linejoin='miter'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0}
+html{accent-color:var(--mavi);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--zemin);color:var(--lacivert);font:400 15px/21px var(--font-sans);overflow-x:clip}
+h1,h2,h3,#rName{font-family:var(--font-display);font-weight:700;font-variant-ligatures:no-common-ligatures;font-variant-numeric:lining-nums}
+::selection{background:var(--buz-mavi);color:var(--lacivert)}
+:focus-visible{outline:2px solid var(--mavi);outline-offset:2px}
+input:autofill{box-shadow:0 0 0 100px var(--beyaz) inset;-webkit-text-fill-color:var(--lacivert)}
+.ic{display:inline-block;width:22px;height:22px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;flex:none}
+
+/* üst çubuk */
+header{position:sticky;top:0;z-index:5;background:var(--beyaz);border-bottom:1px solid var(--cizgi);padding:env(safe-area-inset-top) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
+header .in{max-width:640px;margin:0 auto;min-height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{margin:0;font:700 23px/1 var(--font-display);color:var(--lacivert);letter-spacing:0;display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.logo::after{content:"";width:20px;height:20px;background:var(--mavi);-webkit-mask:var(--ic-bar) center/contain no-repeat;mask:var(--ic-bar) center/contain no-repeat}
+.pill{font:600 12px/1 var(--font-sans);color:var(--lacivert-soft);border:1px solid var(--cizgi);background:var(--beyaz);border-radius:var(--radius-hap);padding:6px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.ok{color:var(--lacivert);background:var(--acik-mavi);border-color:var(--acik-mavi)}
+
+main{max-width:640px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.kart{background:var(--beyaz);border:1px solid var(--cizgi);border-radius:var(--radius-kart);padding:20px;box-shadow:var(--shadow-kart)}
+h2{font-size:19px;line-height:25px;margin:0 0 8px;color:var(--lacivert)}
+.muted{color:var(--lacivert-soft);font-size:14px;line-height:19px;margin:6px 0 0}
+section{margin-top:24px}
+
+/* düğmeler */
+button,.btn{font:700 16px/1.2 var(--font-sans);min-height:52px;padding:0 24px;border-radius:var(--radius-hap);cursor:pointer;
+  background:var(--beyaz);color:var(--lacivert);border:1px solid var(--kenar);display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  transition:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:active,.btn:active{border-color:var(--mavi);background:var(--acik-mavi)}
+button.main{background:var(--mavi);color:var(--beyaz);border:0}
+button.main:active{background:var(--mavi-koyu)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+@media (hover:hover){
+  button:not(:disabled):hover,.btn:hover{border-color:var(--mavi);background:var(--acik-mavi)}
+  button.main:not(:disabled):hover{background:var(--mavi-koyu)}
+  #hist li:hover{background:var(--zemin)}
+}
+.row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.row>*{flex:1 1 160px}
+.actions{display:grid;gap:12px;margin-top:16px}
+.actions>*{width:100%}
+.ic.scan{--i:var(--ic-scan)}
+
+/* giriş kutuları */
+form{position:relative;display:flex;margin-top:16px}
+input[type=text],input[type=password],input[type=search],input[inputmode]{width:100%;height:48px;border-radius:var(--radius-hap);border:1px solid var(--kenar);background:var(--beyaz);
+  padding:0 76px 0 18px;font:500 16px var(--font-sans);text-overflow:ellipsis;color:var(--lacivert);transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+input::placeholder{color:var(--lacivert-soft);font-size:14px}
+input[type=text]:focus,input[type=password]:focus,input[type=search]:focus,input[inputmode]:focus,select:focus{outline:none;border-color:var(--mavi);box-shadow:0 0 0 2px var(--mavi)}
+form button[type=submit]{position:absolute;right:4px;top:4px;min-height:40px;height:40px;padding:0 16px;background:var(--mavi);color:var(--beyaz);border:0;font-size:15px}
+form button[type=submit]:active,form button[type=submit]:not(:disabled):hover{background:var(--mavi-koyu)}
+select{font:500 16px var(--font-sans);height:48px;padding:0 40px 0 16px;border-radius:var(--radius-hap);border:1px solid var(--kenar);color:var(--lacivert);width:100%;
+  -webkit-appearance:none;appearance:none;background:var(--beyaz) no-repeat right 14px center/18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F2147' stroke-width='1.7' stroke-linecap='square' stroke-linejoin='miter'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")}
+#manual input{font-variant-numeric:tabular-nums}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.hint{margin:8px 0 0 18px}
+#suggBox{margin-top:12px;padding:8px 20px}
+#sugg li{margin:0 -20px;padding:10px 20px;min-height:56px;transition:background-color .15s}
+#sugg li:active{background:var(--zemin)}
+#sugg li.none{cursor:default;min-height:44px}
+#sugg li small{letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#sugg li span:last-child{flex:none;text-align:right}
+#sugg li span:last-child small{letter-spacing:normal}
+#sugg mark{background:var(--buz-mavi);color:inherit;padding:0 1px}
+#suggMore{margin:8px 0 6px}
+#suggMore:empty{display:none}
+@media (hover:hover){#sugg li:hover{background:var(--zemin)}}
+/* fiyat geçmişi grafiği */
+#rWhen{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;line-height:19px;color:var(--lacivert-soft)}
+#rWhen::before{content:"";width:15px;height:15px;flex:none;background:currentColor;-webkit-mask:var(--ic-saat) center/contain no-repeat;mask:var(--ic-saat) center/contain no-repeat}
+#rHist{border-top:1px solid var(--cizgi);padding-top:16px;margin-top:4px}
+#rHistHead{font:700 17px/22px var(--font-display);color:var(--lacivert);margin:0}
+#rHistSub{margin:2px 0 0}
+.chart{position:relative;margin-top:10px;touch-action:pan-y}
+#rChart{display:block;width:100%;height:136px;overflow:visible}
+#rChart .grid{stroke:var(--cizgi);stroke-width:1}
+#rChart .area{fill:var(--mavi);fill-opacity:.1;stroke:none}
+#rChart .line{fill:none;stroke:var(--mavi);stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter}
+#rChart .dot{fill:var(--mavi);stroke:var(--beyaz);stroke-width:2}
+#rChart .cross{stroke:var(--lacivert-soft);stroke-width:1}
+#rChart text{font:500 12px var(--font-sans);fill:var(--lacivert-soft);font-variant-numeric:tabular-nums}
+#rChart text.end{font:700 13px var(--font-sans);fill:var(--lacivert)}
+.tip{position:absolute;top:-6px;transform:translate(-50%,-100%);background:var(--beyaz);border:1px solid var(--cizgi);border-radius:2px;padding:6px 10px;
+  box-shadow:var(--shadow-kart);font-size:13px;line-height:17px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums;z-index:2}
+.tip b{display:block;font-size:15px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* sonuç kartı */
+#result{background:var(--beyaz);border:1px solid var(--cizgi);border-radius:var(--radius-kart);padding:20px;box-shadow:var(--shadow-kart);display:flex;flex-direction:column;gap:12px}
+#rName{font-size:22px;line-height:28px;margin:0;color:var(--lacivert);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#rCode{font-size:14px;line-height:19px;color:var(--lacivert-soft);overflow-wrap:anywhere}
+#rCode:empty{display:none}
+#rCode.barkod{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;
+  font-size:14px;line-height:18px;font-weight:600;letter-spacing:.08em;color:var(--lacivert);font-variant-numeric:tabular-nums}
+#rCode.barkod::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:var(--ic-bar) center/contain no-repeat;mask:var(--ic-bar) center/contain no-repeat}
+#rBest{display:flex;flex-direction:column;gap:6px}
+#rBest.on{background:var(--acik-mavi);border:2px solid var(--mavi);border-radius:var(--radius-kutu);padding:16px}
+#rPrice{font:800 30px/1.1 var(--font-sans);color:var(--lacivert);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#rWhere{display:flex;flex-direction:column;align-items:flex-start;gap:6px;font-size:16px;line-height:21px;font-weight:700;overflow-wrap:anywhere}
+#rWhere small{display:block;font-weight:400;font-size:14px;line-height:19px;color:var(--lacivert-soft)}
+.rozet{display:inline-block;background:var(--lacivert);color:var(--beyaz);border-radius:var(--radius-hap);padding:3px 8px;font:700 11px/1.3 var(--font-sans);letter-spacing:.12em;text-transform:uppercase}
+#rOffBox{border-top:1px solid var(--cizgi);padding-top:16px;margin-top:4px}
+#rOffHead{font:700 19px/25px var(--font-display);font-variant-ligatures:no-common-ligatures;font-variant-numeric:lining-nums;color:var(--lacivert);margin:0 0 4px}
+/* boş / hazır hali */
+#result.empty{align-items:center;text-align:center;padding:28px 20px}
+#result.empty #rName,#result.miss #rName{font-size:19px;line-height:25px}
+#result.empty #rPrice{font-size:20px;font-weight:700;color:var(--lacivert-soft)}
+#result.empty #rCode{max-width:280px}
+/* bulunamadı / hata */
+#result.miss{align-items:center;text-align:center;padding:28px 20px}
+#result.miss #rPrice{font-size:15px;line-height:21px;font-weight:600;color:var(--kirmizi)}
+#result.miss #rCode:not(.barkod){display:flex;gap:10px;align-items:flex-start;text-align:left;background:rgb(198 40 40 / .1);color:var(--kirmizi);border-radius:var(--radius-kutu);padding:16px;font-size:15px;line-height:21px;font-weight:500;align-self:stretch}
+#result.miss #rCode:not(.barkod)::before{content:"";width:20px;height:20px;margin-top:1px;flex:none;background:currentColor;-webkit-mask:var(--ic-info) center/contain no-repeat;mask:var(--ic-info) center/contain no-repeat}
+#result.miss #rCode.barkod{align-self:center}
+.icwrap{display:none}
+#result.empty .icwrap,#result.miss .icwrap{display:grid;place-items:center;width:88px;height:88px;border-radius:2px;background:var(--acik-mavi);color:var(--lacivert);align-self:center;order:-1}
+.icwrap .ic{width:36px;height:36px;--i:var(--ic-scan)}
+#result.flash{animation:fl .3s ease-out}
+@keyframes fl{from{background:var(--acik-mavi)}to{background:var(--beyaz)}}
+
+/* listeler */
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--cizgi);cursor:pointer}
+li:last-child{border-bottom:0}
+li span:first-child{overflow-wrap:anywhere;font-size:15px;line-height:21px;font-weight:500}
+li span:last-child{color:var(--lacivert);font-weight:700;font-size:17px;white-space:nowrap;font-variant-numeric:tabular-nums}
+li small{display:block;color:var(--lacivert-soft);font-size:13px;line-height:17px;font-weight:500}
+#hist li{margin:0 -20px;padding:8px 20px;transition:background-color .15s}
+#hist li:active{background:var(--zemin)}
+#hist li small{font-size:13px;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+#rOffers{counter-reset:sira}
+#rOffers li{cursor:default}
+#rOffers li:not(.more){counter-increment:sira}
+#rOffers li:not(.more) span:first-child{display:grid;grid-template-columns:24px 1fr;column-gap:10px;align-items:center}
+#rOffers li:not(.more) span:first-child::before{content:counter(sira);grid-row:span 2;width:24px;height:24px;border-radius:2px;background:var(--acik-mavi);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--lacivert)}
+#rOffers li:not(.more) span:first-child small{grid-column:2}
+#rOffers li.best{background:var(--acik-mavi);border:2px solid var(--mavi);border-radius:var(--radius-kutu);padding:10px 12px;margin:6px 0}
+#rOffers li.best span:first-child::before{background:var(--lacivert);color:var(--beyaz)}
+#rOffers li.more{border-bottom:0;padding-top:12px}
+#rOffers li.more button{width:100%}
+#rOffers li a{display:flex;justify-content:space-between;align-items:center;gap:12px;flex:1;color:inherit;text-decoration:none;min-height:36px}
+#rOffers li.link{cursor:pointer}
+#rOffers li.link:active{background:var(--zemin)}
+#rOffers li.best.link:active{background:var(--buz-mavi)}
+.git{display:inline-flex;align-items:center;gap:4px;color:var(--mavi);font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none}
+a.git:active{text-decoration:underline}
+.git::after{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:var(--ic-ext) center/contain no-repeat;mask:var(--ic-ext) center/contain no-repeat}
+#rOffers li .git{grid-column:2;margin-top:2px}
+#rWhere a.git{font-size:14px;margin-top:2px;min-height:32px}
+#result{scroll-margin-top:76px}
+
+/* kamera */
+.cam{position:relative;margin-top:16px;border-radius:var(--radius-buyuk);overflow:hidden;background:var(--lacivert);aspect-ratio:1/1;display:none;isolation:isolate}
+.cam.on{display:block}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .frame{position:absolute;left:50%;top:50%;width:74%;aspect-ratio:1/1;height:auto;transform:translate(-50%,-50%);border-radius:0;box-shadow:0 0 0 999px rgb(15 33 71 / .55);
+  fill:none;stroke:var(--mavi-parlak);stroke-width:4;stroke-linecap:butt;stroke-linejoin:miter;transition:stroke .15s}
+.cam.ok .frame{stroke:var(--yesil)}
+.cam i{position:absolute;left:18%;right:18%;top:50%;height:1.5px;background:var(--mavi-parlak);opacity:.9}
+
+/* ürün listesi kutusu */
+.liste .head{display:flex;align-items:center;gap:12px}
+.liste .icwrap2{width:44px;height:44px;border-radius:2px;background:var(--acik-mavi);display:grid;place-items:center;flex:none;color:var(--lacivert)}
+.liste .icwrap2 .ic{--i:var(--ic-file)}
+.liste .head h2{margin:0}
+.liste:has(#clearBtn.hide){text-align:center}
+.liste:has(#clearBtn.hide) .head{flex-direction:column;gap:12px}
+.liste:has(#clearBtn.hide) .icwrap2{width:64px;height:64px}
+.liste:has(#clearBtn.hide) .icwrap2 .ic{width:28px;height:28px}
+.liste:has(#clearBtn.hide) label.btn{background:var(--mavi);color:var(--beyaz);border:0}
+#mapBox .row button{flex:1 1 100%}
+.liste #mapBox{text-align:left}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.grid label{font-size:14px;line-height:19px;font-weight:500;color:var(--lacivert-soft);display:grid;gap:6px}
+@media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
+.bar{height:6px;background:var(--acik-mavi);border-radius:var(--radius-hap);overflow:hidden;margin-top:16px;display:none}
+.bar b{display:block;height:100%;width:0;background:var(--mavi);border-radius:var(--radius-hap);transition:width .2s}
+
+/* şifre */
+#passBox{margin-bottom:16px}
+#passBox h2{margin-bottom:4px}
+
+.hide{display:none!important}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1 class="logo">Barkodmatik</h1>
+  <span class="pill" id="status">Ürün listesi yok</span>
+</div></header>
+<main>
+
+<div id="passBox" class="kart hide">
+  <h2>Şifre</h2>
+  <p class="muted" id="passMsg">Fiyat listesini açmak için şifreyi girin. Bu telefonda bir kez girmeniz yeterli.</p>
+  <form id="passForm" autocomplete="on">
+    <input type="password" id="pass" autocomplete="current-password" placeholder="Şifre" aria-label="Şifre">
+    <button type="submit" class="main">Aç</button>
+  </form>
+</div>
+
+<div id="result" class="empty" aria-live="polite">
+  <span class="icwrap" aria-hidden="true"><span class="ic"></span></span>
+  <p id="rName">Önce Excel dosyanızı yükleyin</p>
+  <div id="rCode">Aşağıdaki "Ürün listesi" bölümünden Excel'i seçin. Bir kez yüklemeniz yeterli, telefon hatırlar.</div>
+  <div id="rBest">
+    <div id="rWhere" class="hide"></div>
+    <div id="rPrice">₺ —</div>
+  </div>
+  <p id="rWhen" class="hide"></p>
+  <div id="rHist" class="hide">
+    <p id="rHistHead">Fiyat geçmişi</p>
+    <p class="muted" id="rHistSub"></p>
+    <div class="chart" id="rChartBox"><svg id="rChart" role="img" aria-labelledby="rHistHead rHistSub"></svg><div class="tip hide" id="rTip"></div></div>
+    <ul class="sr" id="rHistTable"></ul>
+  </div>
+  <div id="rOffBox" class="hide"><p id="rOffHead"></p><ul id="rOffers"></ul></div>
+</div>
+
+<div class="cam" id="cam"><video id="video" playsinline muted></video>
+  <svg class="frame" viewBox="0 0 200 200" aria-hidden="true"><path d="M4 44V4h40M156 4h40v40M196 156v40h-40M44 196H4v-40" vector-effect="non-scaling-stroke"/></svg><i></i></div>
+
+<div class="actions">
+  <button class="main" id="scanBtn" disabled>Kamerayla tara</button>
+  <label class="btn" id="photoBtn">Fotoğrafla tara<input type="file" id="photo" accept="image/*" capture="environment"></label>
+</div>
+
+<form id="manual" autocomplete="off">
+  <input type="search" id="code" enterkeyhint="search" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Barkod yazın veya okuyucuyla okutun" aria-label="Barkod ya da ürün adı" aria-controls="sugg">
+  <button type="submit">Ara</button>
+</form>
+<p class="muted hint">Ürün adını yazarak da arayabilirsiniz.</p>
+<div id="suggBox" class="kart hide"><ul id="sugg" aria-label="Arama sonuçları"></ul><p class="muted" id="suggMore"></p></div>
+
+<section id="histSec" class="kart hide">
+  <h2>Son okutulanlar</h2>
+  <ul id="hist"></ul>
+</section>
+
+<section class="kart liste">
+  <div class="head"><span class="icwrap2" aria-hidden="true"><span class="ic"></span></span><h2>Ürün listesi</h2></div>
+  <p class="muted" id="fileInfo">Barkod, ürün adı ve fiyat sütunları olan .xlsx, .xls veya .csv dosyası seçin.</p>
+  <div class="row">
+    <label class="btn">Excel dosyası seç<input type="file" id="xls" accept=".xlsx,.xls,.xlsm,.csv,.ods"></label>
+    <button id="clearBtn" class="hide">Listeyi sil</button>
+  </div>
+  <div class="row hide" id="syncRow"><button id="syncBtn">Şimdi güncelle</button></div>
+  <div class="bar" id="bar"><b></b></div>
+  <div id="mapBox" class="hide">
+    <p class="muted">Sütunları kontrol edin. Yanlışsa düzeltin, sonra Kaydet'e basın.</p>
+    <div class="grid">
+      <label>Barkod sütunu<select id="cCode"></select></label>
+      <label>Ürün adı sütunu<select id="cName"></select></label>
+      <label>Fiyat sütunu<select id="cPrice"></select></label>
+      <label>Satıcı sütunu<select id="cSeller"></select></label>
+    </div>
+    <div class="row"><button class="main" id="saveMap">Kaydet</button></div>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const IDB = 'barkodmatik', ST = 'kv';
+const FMT = 2;  // telefondaki listenin biçimi; değişince liste yeniden alınır
+let askCols = false;  // true: "Sütunları değiştir"e basıldı, sütunları sormadan kaydetme
+let map = new Map(), meta = null, sheet = null, reader = null, scanning = false, last = {c:'', t:0}, hist = [];
+
+/* ---------- storage ---------- */
+const idb = () => new Promise((res, rej) => {
+  const r = indexedDB.open(IDB, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore(ST);
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+async function put(k, v) { try { const d = await idb(); await new Promise((res, rej) => { const t = d.transaction(ST, 'readwrite'); t.objectStore(ST).put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch (e) { console.warn(e); } }
+async function get(k) { try { const d = await idb(); return await new Promise((res, rej) => { const r = d.transaction(ST).objectStore(ST).get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); } catch (e) { return null; } }
+async function del(k) { try { const d = await idb(); d.transaction(ST, 'readwrite').objectStore(ST).delete(k); } catch (e) {} }
+
+/* ---------- helpers ---------- */
+const norm = s => String(s ?? '').replace(/\s+/g, '').replace(/^0+(?=\d)/, '');
+function cellCode(v) {
+  if (v == null) return '';
+  if (typeof v === 'number') return Number.isInteger(v) ? BigInt(Math.round(v)).toString() : String(v);
+  return String(v).trim();
+}
+function toNum(v) {
+  if (typeof v === 'number') return v;
+  let s = String(v ?? '').replace(/[^\d.,-]/g, '');
+  if (!s) return null;
+  if (s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  else if (s.includes(',')) s = s.replace(',', '.');
+  const n = parseFloat(s); return isNaN(n) ? null : n;
+}
+const fmt = p => { const n = toNum(p); return n == null ? String(p ?? '—') : n.toLocaleString('tr-TR', {style:'currency', currency:'TRY'}); };
+const lc = s => String(s ?? '').toLocaleLowerCase('tr-TR');
+
+function guess(headers) {
+  const find = (re, skip) => headers.findIndex((h, i) => !skip.includes(i) && re.test(lc(h)));
+  const code = find(/barkod|barcode|ean|gtin/, []);
+  const price = find(/fiyat|fiyatı|price|satış|satis|tutar/, [code]);
+  let name = find(/ürün ad|urun ad|stok ad|ürün ismi|ürün|urun|isim|ad[ıi]|açıklama|aciklama|name|tanım|tanim/, [code, price]);
+  const seller = headers.findIndex(h => /sat[ıi]c[ıi]|mağaza|magaza|seller|store/.test(lc(h)) && !/say[ıi]|adet|count/.test(lc(h)));
+  return {code: Math.max(code, 0), name: name < 0 ? (headers.length > 1 ? 1 : 0) : name, price: price < 0 ? Math.min(2, headers.length - 1) : price, seller};
+}
+
+/* ---------- catalog ---------- */
+function build(rows) {
+  map = new Map();
+  for (const r of rows) { const k = norm(r[0]); if (k) map.set(k, r); }
+}
+function setStatus() {
+  const s = $('status');
+  $('syncRow').classList.toggle('hide', !pc);
+  if (map.size) {
+    s.textContent = map.size.toLocaleString('tr-TR') + ' ürün'; s.className = 'pill ok';
+    const when = new Date(meta.date).toLocaleString('tr-TR');
+    $('fileInfo').textContent = meta.src !== 'pc'
+      ? `${meta.file} yüklü, ${when} tarihinde. Fiyatlar değişince yeni Excel'i seçmeniz yeterli.`
+      : pc === 'ok'
+        ? `Güncel liste: ${meta.file}. Yeni liste yüklendiğinde uygulama açılınca kendisi alır.`
+        : `Şu an internete ulaşılamıyor. Telefondaki son liste kullanılıyor (${meta.file}, ${when}).`;
+    $('clearBtn').classList.remove('hide'); $('scanBtn').disabled = false;
+    if (/^(Önce|Sütunları|Liste )/.test($('rName').textContent)) show(null, 'Barkod okutmaya hazır', '₺ —', 'Kamerayla, fotoğrafla ya da elle barkod girin.');
+  } else {
+    s.textContent = 'Ürün listesi yok'; s.className = 'pill'; $('clearBtn').classList.add('hide'); $('scanBtn').disabled = true;
+  }
+}
+function progress(p) { const b = $('bar'); b.style.display = p == null ? 'none' : 'block'; b.firstChild.style.width = (p || 0) + '%'; }
+
+function parse(wb, name, src, ver) {
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const all = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+  const hi = all.findIndex(r => r.filter(c => String(c).trim() !== '').length >= 2);
+  if (hi < 0) throw new Error('Dosyada veri bulunamadı');
+  const headers = all[hi].map((h, i) => String(h).trim() || `Sütun ${i + 1}`);
+  return useSheet(headers, all.slice(hi + 1), name, src, ver, null);
+}
+
+// Başlıklar ve satırlar hazırsa (bilgisayardaki sunucu küçük liste gönderdiğinde) doğrudan buradan
+// extra: sunucudan gelirse {sites: [site adları], offers: [her satır için [site no, fiyat, ...]]}
+function useSheet(headers, data, name, src, ver, extra) {
+  sheet = {file: name, src, ver, headers, data, sites: extra?.sites || null, offers: extra?.offers || null};
+  const g = guess(headers);
+  // Daha önce seçilen sütunlar aynı isimle duruyorsa sormadan kaydet
+  const prev = meta?.cols, idx = prev && ['code', 'name', 'price'].map(k => headers.indexOf(prev[k]));
+  const seller = !prev || prev.seller === undefined ? g.seller : prev.seller === null ? -1 : headers.indexOf(prev.seller);
+  const ask = askCols; askCols = false;
+  if (!ask && idx && idx.every(i => i >= 0)) return save(...idx, seller);
+  // Bilgisayardan gelen listede barkod ve fiyat sütunları adından belliyse sormadan kaydet.
+  // İstenirse "Sütunları değiştir" ile sonradan değiştirilebilir.
+  if (!ask && src === 'pc' && /barkod|barcode|ean|gtin/.test(lc(headers[g.code])) && /fiyat|price|satış|satis|tutar/.test(lc(headers[g.price])))
+    return save(g.code, g.name, g.price, g.seller);
+  const pre = {code: g.code, name: g.name, price: g.price, seller};
+  if (idx) ['code', 'name', 'price'].forEach((k, j) => { if (idx[j] >= 0) pre[k] = idx[j]; });
+  const opts = headers.map((h, i) => `<option value="${i}">${esc(h)}</option>`).join('');
+  for (const [id, k] of [['cCode', 'code'], ['cName', 'name'], ['cPrice', 'price'], ['cSeller', 'seller']]) {
+    $(id).innerHTML = (k === 'seller' ? '<option value="-1">— yok —</option>' : '') + opts;
+    $(id).value = pre[k];
+  }
+  $('fileInfo').textContent = `${name}: ${sheet.data.length.toLocaleString('tr-TR')} satır bulundu.`;
+  $('mapBox').classList.remove('hide');
+  if (!map.size) show(null, 'Sütunları onaylayın', '—', "Aşağıdaki Kaydet'e basınca liste yüklenir.");
+  $('mapBox').scrollIntoView({behavior: 'smooth', block: 'center'});
+}
+
+// Satır: [barkod, ad, fiyat, en ucuz satıcı, [site no, fiyat, site no, fiyat, ...]]
+// Telefonda tek bir liste tutulur; her güncellemede eskisinin üzerine yazılır.
+async function save(c, n, p, w = -1) {
+  if (!sheet) return;
+  const rows = [], off = sheet.offers;
+  sheet.data.forEach((r, i) => {
+    const code = cellCode(r[c]); if (!code) return;
+    const row = [code, String(r[n] ?? '').trim(), r[p]];
+    const sl = w >= 0 ? String(r[w] ?? '').trim() : '', o = off?.[i];
+    if (sl || o?.length) row.push(sl, o?.length ? o : 0);
+    rows.push(row);
+  });
+  build(rows);
+  meta = {file: sheet.file, src: sheet.src || null, ver: sheet.ver || null, fmt: FMT, date: Date.now(), count: rows.length,
+          sites: sheet.sites || null,
+          cols: {code: sheet.headers[c], name: sheet.headers[n], price: sheet.headers[p], seller: w >= 0 ? sheet.headers[w] : null}};
+  $('mapBox').classList.add('hide'); sheet = null;
+  setStatus();
+  await put('rows', rows); await put('meta', meta);
+}
+
+$('xls').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  $('fileInfo').textContent = `${f.name} okunuyor…`; progress(10);
+  try {
+    const buf = await f.arrayBuffer(); progress(40);
+    await new Promise(r => setTimeout(r, 30));
+    const wb = XLSX.read(buf, {type:'array', dense:true}); progress(80);
+    if (meta) meta.src = null;
+    await parse(wb, f.name, null);
+  } catch (err) {
+    $('fileInfo').textContent = 'Dosya okunamadı: ' + err.message;
+  }
+  progress(null);
+});
+
+$('saveMap').addEventListener('click', () => save(+$('cCode').value, +$('cName').value, +$('cPrice').value, +$('cSeller').value));
+
+$('clearBtn').addEventListener('click', async () => {
+  map = new Map(); meta = null; await del('rows'); await del('meta');
+  $('fileInfo').textContent = 'Liste silindi. Yeni bir Excel dosyası seçin.'; setStatus();
+});
+
+/* ---------- bilgisayardaki sunucu ---------- */
+// Uygulama bilgisayardaki BarkodMatik sunucusundan açıldıysa Excel'i oradan alır.
+// pc: null = sunucu yok (ör. dosya seçerek kullanım), 'ok' = bağlı, 'off' = şu an ulaşılamıyor
+// İnternet sürümü (GitHub Pages): veri/bilgi.json + şifreli veri/liste.bin. Bilgisayardaki sunucu: api/info + api/excel.
+const SRCS = [{info: 'veri/bilgi.json', data: 'veri/liste.bin'}, {info: 'api/info', data: 'api/excel'}];
+let pc = null, busy = false, lastCheck = 0, src = null, ekVer = null;
+async function pcSync(force) {
+  if (busy) return; busy = true; lastCheck = Date.now();
+  let info = null;
+  for (const s of src ? [src] : SRCS) {
+    try {
+      const r = await fetch(s.info + '?t=' + Date.now(), {cache: 'no-store'});
+      if (r.ok && /json/.test(r.headers.get('content-type') || '')) { info = await r.json(); src = s; if (s === SRCS[0]) $('xls').parentElement.classList.add('hide'); break; }
+    } catch (e) {}
+  }
+  if (!info) {                       // bilgisayara ulaşılamadı ya da uygulama başka yerden açıldı
+    if (pc || meta?.src === 'pc') { pc = 'off'; setStatus(); }
+    busy = false; return;
+  }
+  pc = 'ok'; setStatus();
+  ekVer = src === SRCS[0] && info.ek ? info.ek : null;
+  try {
+    if (!info.ok) throw new Error(info.error || 'Excel dosyası okunamıyor');
+    if (!force && map.size && meta?.src === 'pc' && meta.fmt === FMT && meta.ver === info.mtime && meta.file === info.name) return;
+    $('fileInfo').textContent = 'Güncel fiyatlar alınıyor… (ilk seferde biraz sürebilir)'; progress(15);
+    if (!map.size) show(null, 'Liste alınıyor…', '₺ —', 'İlk seferde biraz sürebilir, lütfen bekleyin.');
+    const x = await fetch(src.data + '?v=' + encodeURIComponent(info.mtime), {cache: 'no-store'});
+    if (!x.ok) throw new Error('Liste alınamadı (' + x.status + ')');
+    if (info.enc) {                                            // internetteki şifreli liste
+      const j = await decryptList(await x.arrayBuffer()); progress(60);
+      await new Promise(r => setTimeout(r, 30));
+      await useSheet(j.headers, j.rows, info.name, 'pc', info.mtime, j);
+    } else if (/json/.test(x.headers.get('content-type') || '')) {   // sunucu sadece gereken sütunları yolladı
+      const j = await x.json(); progress(60);
+      await new Promise(r => setTimeout(r, 30));
+      await useSheet(j.headers, j.rows, info.name, 'pc', info.mtime, j);
+    } else {
+      const buf = await x.arrayBuffer(); progress(60);
+      await new Promise(r => setTimeout(r, 30));
+      await parse(XLSX.read(buf, {type:'array', dense:true}), info.name, 'pc', info.mtime);
+    }
+  } catch (err) {
+    $('fileInfo').textContent = 'Güncellenemedi' + (map.size ? ', telefondaki son liste kullanılıyor' : '') + '. ' + (err.message || '');
+    if (!map.size) show('miss', 'Liste alınamadı', '—', (err.message || '') + ' "Şimdi güncelle" ile tekrar deneyin.');
+  } finally { busy = false; progress(null); }
+}
+$('syncBtn').addEventListener('click', () => pcSync(true));
+
+/* ---------- şifreli liste ---------- */
+// İnternetteki liste şifrelidir: "BMK1" + tur sayısı(4) + tuz(16) + iv(12) + AES-GCM(gzip(JSON)).
+// Şifre telefonda hatırlanır; yanlışsa ya da değiştiyse yeniden sorulur.
+const PASS_KEY = 'barkodmatik-sifre';
+let passWait = null;
+function askPass(msg) {
+  $('passMsg').textContent = msg; $('passBox').classList.remove('hide'); $('pass').value = ''; $('pass').focus();
+  return new Promise(res => { passWait = res; });
+}
+$('passForm').addEventListener('submit', e => {
+  e.preventDefault(); const v = $('pass').value; if (!v || !passWait) return;
+  $('passBox').classList.add('hide'); const r = passWait; passWait = null; r(v);
+});
+const keyCache = new Map();
+async function openList(buf, passIn) {
+  if (!window.DecompressionStream || !crypto.subtle) throw new Error('Bu telefonun yazılımı eski. iPhone\'da Ayarlar > Genel > Yazılım Güncelleme ile güncelleyip tekrar deneyin.');
+  const u = new Uint8Array(buf);
+  if (String.fromCharCode(...u.slice(0, 4)) !== 'BMK1') throw new Error('Liste biçimi tanınmadı');
+  const iter = new DataView(buf).getUint32(4), salt = u.slice(8, 24), iv = u.slice(24, 36), ct = u.slice(36);
+  const kid = passIn + '|' + iter + '|' + salt.join(',');   // link parçaları aynı tuzu kullanır: anahtar bir kez üretilir
+  let key = keyCache.get(kid);
+  if (!key) {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(passIn), 'PBKDF2', false, ['deriveKey']);
+    key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+    keyCache.set(kid, key);
+  }
+  let plain;
+  try { plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv}, key, ct); } catch (e) { return null; }  // yanlış şifre
+  const txt = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  return JSON.parse(txt);
+}
+async function decryptList(buf) {
+  let p = localStorage.getItem(PASS_KEY), msg = 'Fiyat listesini açmak için şifreyi girin. Bu telefonda bir kez girmeniz yeterli.';
+  for (;;) {
+    if (!p) { progress(null); p = await askPass(msg); progress(50); }
+    const j = await openList(buf, p);
+    if (j) { localStorage.setItem(PASS_KEY, p); return j; }
+    localStorage.removeItem(PASS_KEY); p = null; msg = 'Şifre yanlış ya da değişmiş. Tekrar deneyin.';
+  }
+}
+// Uygulamaya geri dönülünce (en fazla dakikada bir) yeni fiyat var mı bak
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && pc && !sheet && Date.now() - lastCheck > 60000) pcSync();
+});
+
+/* ---------- ürün ekleri: satan sitelerin linkleri ve fiyat geçmişi ---------- */
+// İnternette 100 parçada durur (barkodun son iki hanesine göre, veri/ek/NN.txt). Bir ürüne bakınca internet
+// varsa o parça indirilir; yoksa fiyatlar linksiz ve grafiksiz görünür.
+const ekParts = new Map();
+const safeUrl = u => typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '';
+function loadEk(code) {
+  const pass = localStorage.getItem(PASS_KEY);
+  if (!ekVer || !pass) return Promise.resolve(null);
+  const c = String(code).trim(), part = c.slice(-2).padStart(2, '0'), id = ekVer + '/' + part;
+  if (!ekParts.has(id)) ekParts.set(id, (async () => {
+    const r = await fetch(`veri/ek/${part}.txt?v=${encodeURIComponent(ekVer)}`);
+    if (!r.ok) throw new Error('ek ' + r.status);
+    const bin = Uint8Array.from(atob((await r.text()).trim()), ch => ch.charCodeAt(0));
+    return (await openList(bin.buffer, pass)) || {};
+  })().catch(() => { ekParts.delete(id); return {}; }));
+  return ekParts.get(id).then(p => p && p.u && p.u[c] ? {...p.u[c], d: p.d || []} : null);
+}
+async function addLinks(code) {
+  const e = await loadEk(code);
+  if (!e || curCode !== code) return;
+  if (Array.isArray(e.g) && e.d.length === e.g.length) drawHistory(e.d, e.g);
+  const l = e.l || {};
+  let any = false;
+  for (const o of shown) { o.url = safeUrl(l[o.site]); any = any || !!o.url; }
+  if (any) drawOffers(offAll);
+  const b = shown.find(o => o.best);
+  if (b?.url && !$('rWhere').querySelector('.git')) $('rWhere').insertAdjacentHTML('beforeend', `<a class="git" href="${esc(b.url)}" target="_blank" rel="noopener">Siteye git</a>`);
+}
+const NS_SVG = 'http://www.w3.org/2000/svg';
+const fmtDate = (d, y) => { const [Y, M, D] = d.split('-'); return `${D}.${M}${y ? '.' + Y : ''}`; };
+let histData = null;
+function hideHistory() { histData = null; $('rHist').classList.add('hide'); $('rTip').classList.add('hide'); }
+function drawHistory(dates, vals) {
+  const pts = dates.map((d, i) => ({d, v: typeof vals[i] === 'number' ? vals[i] : null, i})).filter(p => p.v != null);
+  if (pts.length < 2) return hideHistory();
+  histData = {dates, pts};
+  $('rHist').classList.remove('hide');
+  const lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v)), first = pts[0], lastP = pts[pts.length - 1];
+  const diff = lastP.v - first.v;
+  $('rHistSub').textContent = lo === hi
+    ? `En düşük fiyat, ${fmtDate(first.d, true)} tarihinden beri değişmedi.`
+    : `En düşük fiyat, ${fmtDate(first.d, true)} – ${fmtDate(lastP.d, true)}: ${diff === 0 ? 'aynı' : (diff < 0 ? fmt(-diff) + ' düştü' : fmt(diff) + ' arttı')}.`;
+  $('rHistTable').innerHTML = pts.map(p => `<li>${fmtDate(p.d, true)}: ${esc(fmt(p.v))}</li>`).join('');
+  renderChart();
+}
+function renderChart() {
+  if (!histData) return;
+  const svg = $('rChart'), W = Math.max(200, svg.clientWidth || 300), H = 136;
+  const {dates, pts} = histData;
+  const L = 8, Rr = 74, T = 18, B = 24, iw = W - L - Rr, ih = H - T - B;
+  let lo = Math.min(...pts.map(p => p.v)), hi = Math.max(...pts.map(p => p.v));
+  if (lo === hi) { lo -= Math.max(1, lo * .1); hi += Math.max(1, hi * .1); }
+  const pad = (hi - lo) * .12; lo -= pad; hi += pad;
+  const x = i => L + (dates.length === 1 ? iw / 2 : i * iw / (dates.length - 1));
+  const y = v => T + (hi - v) / (hi - lo) * ih;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const segs = []; let cur = [];
+  dates.forEach((d, i) => { const p = pts.find(q => q.i === i); if (p) cur.push(p); else if (cur.length) { segs.push(cur); cur = []; } });
+  if (cur.length) segs.push(cur);
+  const line = seg => seg.map((p, k) => `${k ? 'L' : 'M'}${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join('');
+  const area = seg => seg.length > 1 ? line(seg) + `L${x(seg[seg.length - 1].i).toFixed(1)},${T + ih}L${x(seg[0].i).toFixed(1)},${T + ih}Z` : '';
+  const vmin = Math.min(...pts.map(p => p.v)), vmax = Math.max(...pts.map(p => p.v)), last = pts[pts.length - 1];
+  let h = `<line class="grid" x1="${L}" x2="${L + iw}" y1="${T + ih}" y2="${T + ih}"/>`;
+  if (vmax !== vmin) h += `<line class="grid" x1="${L}" x2="${L + iw}" y1="${y(vmax).toFixed(1)}" y2="${y(vmax).toFixed(1)}"/>`
+    + `<text x="${L}" y="${(y(vmax) - 5).toFixed(1)}">en yüksek ${esc(fmt(vmax))}</text>`;
+  h += segs.map(sg => `<path class="area" d="${area(sg)}"/><path class="line" d="${line(sg)}"/>`).join('');
+  h += pts.map(p => `<circle class="dot" data-i="${p.i}" cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="4"/>`).join('');
+  h += `<text class="end" x="${(x(last.i) + 9).toFixed(1)}" y="${(y(last.v) + 4).toFixed(1)}">${esc(fmt(last.v))}</text>`;
+  if (dates.length <= 6 && iw / (dates.length - 1) >= 44)   // az tarih varsa hepsi yazılır (gün.ay), yoksa ilk ve son
+    h += dates.map((d, i) => `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="${i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle'}">${fmtDate(d)}</text>`).join('');
+  else h += `<text x="${L}" y="${H - 6}">${fmtDate(dates[0], true)}</text><text x="${L + iw}" y="${H - 6}" text-anchor="end">${fmtDate(dates[dates.length - 1], true)}</text>`;
+  h += `<line class="cross hide" id="rCross" y1="${T}" y2="${T + ih}"/>`;
+  svg.innerHTML = h;
+  histData.geo = {x, y};
+}
+function chartTip(ev) {
+  if (!histData?.geo) return;
+  const svg = $('rChart'), box = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, sx = vb.width / box.width;
+  const mx = (ev.clientX - box.left) * sx;
+  let best = null;
+  for (const p of histData.pts) { const d = Math.abs(histData.geo.x(p.i) - mx); if (!best || d < best.d) best = {p, d}; }
+  if (!best) return;
+  const p = best.p, px = histData.geo.x(p.i);
+  svg.querySelectorAll('.dot').forEach(c => c.setAttribute('r', +c.dataset.i === p.i ? 6 : 4));
+  const cr = $('rCross'); cr.setAttribute('x1', px); cr.setAttribute('x2', px); cr.classList.remove('hide');
+  const t = $('rTip'); t.innerHTML = `${fmtDate(p.d, true)}<b>${esc(fmt(p.v))}</b>`; t.classList.remove('hide');
+  const left = Math.min(Math.max(px / sx, 56), box.width - 56); t.style.left = left + 'px';
+}
+function chartTipOff() { $('rTip').classList.add('hide'); $('rCross')?.classList.add('hide'); $('rChart').querySelectorAll('.dot').forEach(c => c.setAttribute('r', 4)); }
+$('rChartBox').addEventListener('pointermove', chartTip);
+$('rChartBox').addEventListener('pointerdown', chartTip);
+$('rChartBox').addEventListener('pointerleave', chartTipOff);
+document.addEventListener('pointerdown', e => { if (!$('rChartBox').contains(e.target)) chartTipOff(); });
+window.addEventListener('resize', renderChart);
+
+// Fiyatların tarihi: Master_Excel_2026-12-16_1646.xlsx gibi dosya adındaki tarih-saat;
+// adda yoksa dosyanın kaydedilme zamanı (bilgisayardan gelen listelerde bilinir).
+function listeTarihi() {
+  const m = String(meta?.file || '').match(/(\d{4})[-_.]?(\d{2})[-_.]?(\d{2})(?:[-_ T]?(\d{2})[-_.:]?(\d{2}))?/);
+  if (m) {
+    const d = new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0));
+    if (!isNaN(d) && d.getMonth() === m[2] - 1 && d.getDate() === +m[3]) return {d, saat: m[4] != null};
+  }
+  const t = meta?.src === 'pc' && /^(\d{9,})-/.exec(meta.ver || '');
+  return t ? {d: new Date(t[1] * 1000), saat: true} : null;
+}
+function tarihYazi() {
+  const t = listeTarihi(); if (!t) return '';
+  const d = t.d, iki = n => String(n).padStart(2, '0');
+  let y = `${iki(d.getDate())}.${iki(d.getMonth() + 1)}.${d.getFullYear()}` + (t.saat ? `\u00a0${iki(d.getHours())}:${iki(d.getMinutes())}` : '');
+  const gun = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(d).setHours(0, 0, 0, 0)) / 864e5);
+  if (gun >= 0) y += ` (${gun === 0 ? 'bugün' : gun === 1 ? 'dün' : gun + '\u00a0gün\u00a0önce'})`;
+  return 'Fiyatların son güncellemesi: ' + y;
+}
+function toResult() { $('result').scrollIntoView({behavior: 'smooth', block: 'start'}); }
+
+/* ---------- lookup ---------- */
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function show(cls, name, price, code, where, offers) {
+  const r = $('result'); r.className = cls == null ? 'empty' : cls;
+  $('rName').textContent = name; $('rPrice').textContent = price; $('rCode').textContent = code;
+  $('rCode').classList.toggle('barkod', /^Barkod: /.test(code));
+  $('rWhere').innerHTML = where || ''; $('rWhere').classList.toggle('hide', !where); $('rBest').classList.toggle('on', !!where);
+  if (cls === '' && Array.isArray(offers) && scanning) { const c = $('cam'); c.classList.add('ok'); setTimeout(() => c.classList.remove('ok'), 300); }
+  const when = cls === '' ? tarihYazi() : '';
+  $('rWhen').textContent = when; $('rWhen').classList.toggle('hide', !when);
+  shown = offers || []; hideHistory();
+  $('rOffBox').classList.toggle('hide', !shown.length);
+  $('rOffHead').textContent = shown.length === 1 ? 'Satan site' : `Satan siteler (${shown.length}), ucuzdan pahalıya`;
+  drawOffers(false);
+  void r.offsetWidth; r.classList.add('flash');
+}
+// Liste uzunsa ilk 5 site gösterilir, kalanı "Tümünü göster" ile açılır (tarama düğmeleri aşağı kaçmasın)
+let shown = [], offAll = false, curCode = null;
+function drawOffers(all) {
+  offAll = !!all;
+  const list = all || shown.length <= 6 ? shown : shown.slice(0, 5);
+  $('rOffers').innerHTML = list.map(o => {
+    const url = safeUrl(o.url), cls = [o.best ? 'best' : '', url ? 'link' : ''].filter(Boolean).join(' ');
+    const inner = `<span>${esc(o.site)}${o.d ? `<small>${esc(o.d)}</small>` : ''}${url ? '<small class="git">Siteye git</small>' : ''}</span><span>${esc(o.n == null ? '—' : fmt(o.n))}</span>`;
+    return `<li${cls ? ` class="${cls}"` : ''}>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>` : inner}</li>`;
+  }).join('')
+    + (list.length < shown.length ? `<li class="more"><button type="button" id="moreBtn">${shown.length} sitenin hepsini göster</button></li>`
+      : all && shown.length > 6 ? `<li class="more"><button type="button" id="lessBtn">Daha az göster</button></li>` : '');
+}
+$('rOffers').addEventListener('click', e => {
+  if (e.target.id === 'moreBtn') drawOffers(true);
+  else if (e.target.id === 'lessBtn') { drawOffers(false); $('rOffBox').scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+});
+// Ürünü satan siteler ve fiyatları, ucuzdan pahalıya. "69,90 (Toptan A.Ş. Online, 48'li koli)" gibi değerlerde
+// parantez içi açıklama olarak gösterilir.
+function offersOf(hit) {
+  const o = hit[4], out = [];
+  if (Array.isArray(o) && meta?.sites) for (let j = 0; j + 1 < o.length; j += 2) {
+    const v = o[j + 1]; let n = null, d = '';
+    if (typeof v === 'number') n = v;
+    else { const m = String(v).match(/^\s*([\d.,]+)\s*(?:\((.*)\))?\s*$/); n = toNum(m ? m[1] : v); d = m ? (m[2] || '') : String(v); }
+    out.push({site: meta.sites[o[j]] ?? '?', n, d});
+  }
+  return out.sort((a, b) => (a.n ?? Infinity) - (b.n ?? Infinity));
+}
+function lookup(raw, quiet) {   // quiet: son okutulanlardan açılınca bip sesi yok
+  const code = String(raw).trim(); if (!code) return;
+  const k = norm(code);
+  let hit = map.get(k);
+  if (!hit && k.length === 12) hit = map.get(norm('0' + k));
+  if (hit) {
+    const offers = offersOf(hit);
+    const seller = hit[3] || '';
+    const best = offers.find(o => o.site === seller) || (seller ? null : offers[0]);
+    if (best) best.best = true;
+    const name = seller || best?.site || '', det = best?.d || '';
+    const where = name ? `<span class="rozet">En ucuz</span><span>${esc(name)}${det ? `<small>${esc(det)}</small>` : ''}</span>` : '';
+    show('', hit[1] || '(isimsiz ürün)', fmt(hit[2]), 'Barkod: ' + hit[0], where, offers);
+    if (!quiet) beep(true);
+    curCode = hit[0]; addLinks(hit[0]);
+    hist = [hit, ...hist.filter(h => h[0] !== hit[0])].slice(0, 15); drawHist();
+  } else {
+    show('miss', 'Ürün bulunamadı', 'Listede yok', 'Barkod: ' + code); if (!quiet) beep(false); curCode = null;
+  }
+}
+function drawHist() {
+  $('histSec').classList.toggle('hide', !hist.length);
+  $('hist').innerHTML = hist.map((h, i) => `<li data-i="${i}"><span>${esc(h[1] || '(isimsiz)')}<small>${esc(h[0])}</small></span><span>${esc(fmt(h[2]))}</span></li>`).join('');
+}
+$('hist').addEventListener('click', e => { const li = e.target.closest('li'); if (li) { lookup(hist[+li.dataset.i][0], true); toResult(); } });
+// Ürün adıyla arama: harf yazılınca eşleşen ürünler listelenir (Türkçe harfler de, harfsiz yazım da bulunur).
+const fold = s => String(s ?? '').toLocaleLowerCase('tr-TR').replace(/[ıîì]/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[âà]/g, 'a').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+let nameIdx = null, nameIdxFor = null, suggRows = [];
+const isCode = q => /^[\d\s]+$/.test(q);
+function searchNames(q) {
+  if (nameIdxFor !== map) { nameIdx = [...map.values()].map(r => [fold(r[1]), r, toNum(r[2]) ?? Infinity]); nameIdxFor = map; }
+  const words = fold(q).split(/\s+/).filter(Boolean), out = [];
+  if (!words.length) return out;
+  for (const x of nameIdx) if (words.every(w => x[0].includes(w))) out.push(x);
+  return out.sort((a, b) => a[2] === b[2] ? 0 : a[2] - b[2]).map(x => x[1]);   // ucuzdan pahalıya, fiyatı olmayan en sonda
+}
+function hilite(name, q) {
+  let h = esc(name);
+  const ws = fold(q).split(/\s+/).filter(w => w.length > 1);
+  if (!ws.length) return h;
+  const f = fold(name);
+  if (f.length !== name.length) return h;   // harf sayısı değiştiyse işaretleme
+  const marks = new Array(name.length).fill(false);
+  for (const w of ws) { let i = f.indexOf(w); while (i >= 0) { for (let k = i; k < i + w.length; k++) marks[k] = true; i = f.indexOf(w, i + w.length); } }
+  let o = '', on = false;
+  for (let i = 0; i < name.length; i++) { if (marks[i] !== on) { o += on ? '</mark>' : '<mark>'; on = marks[i]; } o += esc(name[i]); }
+  return o + (on ? '</mark>' : '');
+}
+function drawSugg() {
+  const q = $('code').value.trim();
+  if (!map.size || q.length < 2 || isCode(q)) { $('suggBox').classList.add('hide'); suggRows = []; return; }
+  const all = searchNames(q); suggRows = all.slice(0, 30);
+  const satici = r => { const n = offersOf(r).length; return n ? `<small>${n} satıcı</small>` : ''; };
+  $('sugg').innerHTML = suggRows.length
+    ? suggRows.map((r, i) => `<li data-i="${i}"><span>${hilite(String(r[1] || '(isimsiz)'), q)}<small>${esc(r[0])}</small></span><span>${esc(fmt(r[2]))}${satici(r)}</span></li>`).join('')
+    : `<li class="none"><span>Bu adla ürün bulunamadı.</span></li>`;
+  $('suggMore').textContent = all.length > suggRows.length ? `En ucuz ${suggRows.length} sonuç gösteriliyor. Daha fazla kelime yazarak daraltın.` : '';
+  $('suggBox').classList.remove('hide');
+}
+let suggT;
+$('code').addEventListener('input', () => { clearTimeout(suggT); suggT = setTimeout(drawSugg, 120); });
+$('sugg').addEventListener('click', e => {
+  const li = e.target.closest('li[data-i]'); if (!li) return;
+  const r = suggRows[+li.dataset.i]; if (!r) return;
+  lookup(r[0], true); $('suggBox').classList.add('hide'); toResult();
+});
+$('manual').addEventListener('submit', e => {
+  e.preventDefault();
+  const q = $('code').value.trim();
+  if (q && !isCode(q)) {                     // ad yazıldı: tek sonuç varsa açılır, yoksa liste görünür
+    clearTimeout(suggT); drawSugg();
+    if (suggRows.length === 1) { lookup(suggRows[0][0], true); $('suggBox').classList.add('hide'); toResult(); }
+    else $('code').blur();
+    return;
+  }
+  $('suggBox').classList.add('hide');
+  lookup(q); $('code').select(); toResult();
+});
+
+let ac;
+function beep(ok) {
+  try { navigator.vibrate?.(ok ? 60 : [60, 60, 60]); } catch (e) {}
+  try {
+    ac = ac || new AudioContext();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = ok ? 1400 : 300; g.gain.value = .08;
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + (ok ? .09 : .25));
+  } catch (e) {}
+}
+
+/* ---------- scanning ---------- */
+function onCode(text) {
+  const now = Date.now();
+  if (text === last.c && now - last.t < 2500) return;
+  last = {c: text, t: now}; lookup(text);
+}
+function hints() {
+  const F = ZXing.BarcodeFormat, h = new Map();
+  h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [F.EAN_13, F.EAN_8, F.UPC_A, F.UPC_E, F.CODE_128, F.CODE_39, F.ITF, F.QR_CODE]);
+  h.set(ZXing.DecodeHintType.TRY_HARDER, true);
+  return h;
+}
+// Barkod her açıda okunsun: kamera karesi sırayla 0°, 90°, ±30° ve ±60° döndürülerek denenir (ters tutulan
+// barkod zaten okunur). Eğik okumada nadiren yanlış kod çıkabildiği için listede olmayan bir kod ancak
+// ikinci kez okununca gösterilir. Telefonda yerleşik barkod okuyucu varsa
+// (Android Chrome) o kullanılır, o her açıyı kendisi okur. iPhone'da ZXing kullanılır.
+const ZX_ANGLES = [0, 90, 30, -30, 60, -60], ZX_MAX = 1280;
+let zx = null, det = null, stream = null, turn = 0, zxCanvas = null, cand = {c: '', t: 0};
+const known = code => { const k = norm(String(code).trim()); return map.has(k) || (k.length === 12 && map.has(norm('0' + k))); };
+function zxDecode(src, w, h, ang) {
+  const s = Math.min(1, ZX_MAX / Math.max(w, h)), dw = w * s, dh = h * s;
+  const side = ang ? Math.ceil((dw + dh) * Math.SQRT1_2) : 0;
+  const c = zxCanvas || (zxCanvas = document.createElement('canvas'));
+  c.width = ang ? side : Math.round(dw); c.height = ang ? side : Math.round(dh);
+  const g = c.getContext('2d', {willReadFrequently: true});
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.save(); g.translate(c.width / 2, c.height / 2); if (ang) g.rotate(ang * Math.PI / 180);
+  g.drawImage(src, -dw / 2, -dh / 2, dw, dh); g.restore();
+  if (!zx) { zx = new ZXing.MultiFormatReader(); zx.setHints(hints()); }
+  try { return zx.decodeWithState(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)))).getText(); }
+  catch (e) { return null; }
+}
+async function nativeDetector() {
+  try {
+    if (!('BarcodeDetector' in window)) return null;
+    const have = await BarcodeDetector.getSupportedFormats();
+    const want = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'].filter(f => have.includes(f));
+    return want.includes('ean_13') ? new BarcodeDetector({formats: want}) : null;
+  } catch (e) { return null; }
+}
+async function scanLoop() {
+  if (!scanning) return;
+  const v = $('video'); let text = null;
+  if (v.readyState >= 2 && v.videoWidth) {
+    if (det) { try { const r = await det.detect(v); if (r[0]) text = r[0].rawValue; } catch (e) { det = null; } }
+    else text = zxDecode(v, v.videoWidth, v.videoHeight, ZX_ANGLES[turn++ % ZX_ANGLES.length]);
+  }
+  if (text && scanning) {
+    const now = Date.now();
+    if (known(text) || (cand.c === text && now - cand.t < 2500)) { onCode(text); stopCam(); toResult(); return; }   // bir barkod okununca tarama durur
+    else cand = {c: text, t: now};
+  }
+  if (scanning) setTimeout(scanLoop, det ? 100 : 20);
+}
+async function startCam() {
+  if (!window.ZXing) { show('miss', 'Tarayıcı yüklenemedi', '—', 'İnternet bağlantısını kontrol edin.'); return; }
+  try { ac = ac || new AudioContext(); ac.resume?.(); } catch (e) {}
+  $('cam').classList.add('on'); scanning = true; $('scanBtn').textContent = 'Taramayı durdur';
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: 'environment', width: {ideal: 1280}, height: {ideal: 720}}});
+    if (!scanning) { st.getTracks().forEach(t => t.stop()); return; }
+    stream = st;
+    const v = $('video'); v.srcObject = st; await v.play();
+    try {   // sürekli odak (destekleyen telefonlarda)
+      const t = st.getVideoTracks()[0], cap = t.getCapabilities ? t.getCapabilities() : {};
+      if ((cap.focusMode || []).includes('continuous')) await t.applyConstraints({advanced: [{focusMode: 'continuous'}]});
+    } catch (e) {}
+    det = await nativeDetector(); turn = 0; scanLoop();
+  } catch (err) {
+    stopCam();
+    show('miss', 'Kameraya erişilemedi', '—', 'Bu ekranda canlı kamera açılamıyor. "Fotoğrafla tara" düğmesini kullanın ya da barkodu elle yazın.');
+  }
+}
+function stopCam() {
+  scanning = false;
+  try { stream?.getTracks().forEach(t => t.stop()); } catch (e) {}
+  stream = null; try { $('video').srcObject = null; } catch (e) {}
+  $('cam').classList.remove('on'); $('scanBtn').textContent = 'Kamerayla tara';
+}
+$('scanBtn').addEventListener('click', () => scanning ? stopCam() : startCam());
+
+$('photo').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (!map.size) { show('miss', 'Önce Excel dosyanızı yükleyin', '—', ''); return; }
+  show('', 'Fotoğraf okunuyor…', '…', '');
+  const url = URL.createObjectURL(f);
+  try {
+    let text = null;
+    const d = await nativeDetector();
+    if (d) { try { const bmp = await createImageBitmap(f); const r = await d.detect(bmp); if (r[0]) text = r[0].rawValue; } catch (e) {} }
+    if (!text) {   // bütün açılar denenir; listede olan bir kod çıkarsa o seçilir (eğik okumada yanlış kod çıkabilir)
+      const img = new Image(); img.src = url; await img.decode();
+      for (const a of ZX_ANGLES) {
+        await new Promise(r => setTimeout(r, 0));
+        const t = zxDecode(img, img.naturalWidth, img.naturalHeight, a);
+        if (t && known(t)) { text = t; break; }
+        text = text || t;
+      }
+    }
+    if (!text) throw new Error('okunamadı');
+    last = {c:'', t:0}; onCode(text); toResult();
+  } catch (err) {
+    show('miss', 'Barkod okunamadı', '—', 'Barkoda daha yakından, net ve düz bir fotoğraf çekip tekrar deneyin.'); beep(false);
+  } finally { URL.revokeObjectURL(url); }
+});
+
+/* ---------- boot ---------- */
+try { if ('serviceWorker' in navigator && window.isSecureContext && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+(async () => {
+  const [rows, m] = await Promise.all([get('rows'), get('meta')]);
+  if (rows && m) { meta = m; build(rows); }
+  setStatus();
+  if (location.protocol.startsWith('http')) pcSync();
+})();
+}
+</script>
+</body>
+</html>
